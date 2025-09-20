@@ -1,0 +1,33 @@
+services:
+  swagger-editor:
+    image: swaggerapi/swagger-editor:v4.14.7
+    container_name: swagger-editor
+    ports:
+      - "3001:8080"
+    volumes:
+      - ./specs:/tmp
+    environment:
+      - SWAGGER_FILE=/tmp/${OPENAPI_SPEC_FILE}
+    restart: unless-stopped
+    networks:
+      - openapi-network
+
+  prism:
+    image: stoplight/prism:5.14.2
+    container_name: prism-mock
+    ports:
+      - "4010:4010"
+    command: mock -h 0.0.0.0 /tmp/${OPENAPI_SPEC_FILE}
+    volumes:
+      - ./specs:/tmp
+    environment:
+      - OPENAPI_SPEC_FILE=${OPENAPI_SPEC_FILE}
+    depends_on:
+      - swagger-editor
+    restart: unless-stopped
+    networks:
+      - openapi-network
+
+networks:
+  openapi-network:
+    driver: bridge
